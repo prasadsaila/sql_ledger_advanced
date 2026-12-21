@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Prep Notes — 2026-W51</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --code-bg: #090d16;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+            --warning-border: #f59e0b;
+            --warning-text: #fbbf24;
+            --badge-bad-bg: rgba(239, 68, 68, 0.15);
+            --badge-bad-text: #f87171;
+            --badge-good-bg: rgba(34, 197, 94, 0.15);
+            --badge-good-text: #4ade80;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.2s ease-in-out;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --border: #cbd5e1;
+            --card-bg: #ffffff;
+            --code-bg: #f1f5f9;
+            --warning-bg: rgba(217, 119, 6, 0.08);
+            --warning-border: #d97706;
+            --warning-text: #b45309;
+            --badge-bad-bg: rgba(239, 68, 68, 0.1);
+            --badge-bad-text: #dc2626;
+            --badge-good-bg: rgba(34, 197, 94, 0.1);
+            --badge-good-text: #16a34a;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar Styling */
+        sidebar {
+            width: 300px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-container input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        .toc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toc-list li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: block;
+            padding: 0.375rem 0.5rem;
+            border-radius: 0.25rem;
+            transition: var(--transition);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toc-list li a:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Main Content Styling */
+        main {
+            flex-grow: 1;
+            padding: 3rem 4rem;
+            max-width: 1000px;
+            overflow-x: hidden;
+        }
+
+        header.main-header {
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        header.main-header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        section {
+            margin-bottom: 3rem;
+        }
+
+        h2.section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Collapsible Cards */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card.warning-card {
+            border-color: var(--warning-border);
+            background-color: var(--warning-bg);
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            background-color: var(--card-bg);
+        }
+
+        .warning-card .card-header {
+            background-color: transparent;
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-icon {
+            font-size: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+
+        .card.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .card-body {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .warning-card .card-body {
+            border-top-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .card.collapsed .card-body {
+            display: none;
+        }
+
+        /* Typography & Components inside cards */
+        p, li {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        ul {
+            padding-left: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-bad {
+            background-color: var(--badge-bad-bg);
+            color: var(--badge-bad-text);
+        }
+
+        .badge-good {
+            background-color: var(--badge-good-bg);
+            color: var(--badge-good-text);
+        }
+
+        /* Code Blocks */
+        .code-block-wrapper {
+            position: relative;
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        code {
+            font-family: inherit;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* Tables */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            background-color: var(--card-bg);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(56, 189, 248, 0.03);
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            main {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <sidebar>
+        <div class="sidebar-header">
+            <h2>SQL Prep Notes</h2>
+            <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle Theme">🌓</button>
+        </div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Filter notes..." autocomplete="off">
+        </div>
+        <ul class="toc-list" id="tocList">
+            <li><a href="#mistake-ledger">Mistake & Pattern Ledger</a></li>
+            <li><a href="#when-to-use">When to Use GROUP BY + OVER</a></li>
+            <li><a href="#dialect-diffs">Dialect Differences</a></li>
+        </ul>
+    </sidebar>
+
+    <main>
+        <header class="main-header">
+            <h1>SQL Prep Notes — 2026-W51</h1>
+        </header>
+
+        <section id="mistake-ledger">
+            <h2 class="section-title">Mistake & Pattern Ledger</h2>
+
+            <!-- Card 1 -->
+            <div class="card" data-search="Double Quotes vs. Single Quotes IN string literals PostgreSQL identifiers">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>1. Double Quotes vs. Single Quotes (<code>IN (...)</code> &amp; String Literals)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> In PostgreSQL, <strong>double quotes (<code>"..."</code>)</strong> are for <strong>identifiers</strong> (columns, tables, aliases), whereas <strong>single quotes (<code>'...'</code>)</strong> are for <strong>string literals</strong>.</p>
+                    <p><strong>Why:</strong> Using <code>"sign-in"</code> inside <code>IN (...)</code> makes PostgreSQL look for a column named <code>sign-in</code>, and a missing/mismatched quote breaks parsing around subsequent tokens like <code>"comment"</code>.</p>
+                    <div><span class="badge badge-bad">Bad</span> <code>WHERE event_type IN ("sign-in, "like", "comment")</code></div>
+                    <div><span class="badge badge-good">Good</span> <code>WHERE event_type IN ('sign-in', 'like', 'comment')</code></div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card" data-search="Date Filtering EXTRACT Index Caveats DATE_TRUNC sargable">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>2. Date Filtering with <code>EXTRACT()</code> (and Index Caveats)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> Use <code>EXTRACT(field FROM ts)</code> to pull calendar parts (<code>YEAR</code>, <code>MONTH</code>, <code>DAY</code>, <code>DOW</code>) from <code>DATE</code>/<code>TIMESTAMP</code> columns, and pair <code>MONTH</code> with <code>YEAR</code> when filtering a specific reporting period.</p>
+                    <p><strong>Examples:</strong></p>
+                    <div class="code-block-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code>SELECT COUNT(*)
+FROM user_actions
+WHERE event_type IN ('sign-in', 'like', 'comment')
+  AND EXTRACT(YEAR FROM event_date) = 2022
+  AND EXTRACT(MONTH FROM event_date) = 6;</code></pre>
+                    </div>
+                    <p><strong>Watch-outs:</strong></p>
+                    <ul>
+                        <li><code>EXTRACT()</code> only returns one field at a time; use <code>DATE_TRUNC('month', event_date)</code> to group or compare by year-month in one expression.</li>
+                        <li>Wrapping an indexed column in <code>EXTRACT(YEAR FROM event_date)</code> can prevent index range scans; for large tables, prefer a sargable range like <code>event_date &gt;= '2022-06-01' AND event_date &lt; '2022-07-01'</code>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card" data-search="Mixing GROUP BY and Window Functions OVER">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>3. Mixing <code>GROUP BY</code> and Window Functions (<code>OVER (...)</code>)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> Whenever you mix <code>GROUP BY</code> and <code>OVER (...)</code> in the same <code>SELECT</code>, anything inside the window function must be either a <strong><code>GROUP BY</code> column</strong> or an <strong>aggregate</strong> (e.g., <code>SUM(spend)</code>).</p>
+                    <p><strong>Why:</strong> <code>GROUP BY</code> executes <em>before</em> window functions. Once rows are grouped, raw unaggregated columns no longer exist.</p>
+                    <div><span class="badge badge-bad">Bad</span> <code>SUM(spend) OVER (PARTITION BY category)</code> with <code>GROUP BY category, product</code></div>
+                    <div><span class="badge badge-good">Good</span> <code>SUM(SUM(spend)) OVER (PARTITION BY category)</code> or <code>ROW_NUMBER() OVER (PARTITION BY category ORDER BY SUM(spend) DESC)</code></div>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card" data-search="Filtering Top-N per Group CTE QUALIFY DataLemur">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>4. Filtering Top-N per Group (CTE vs. <code>QUALIFY</code>)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> You cannot filter a window function (<code>ROW_NUMBER()</code>, <code>RANK()</code>, <code>DENSE_RANK()</code>) in <code>WHERE</code> or <code>HAVING</code> because both execute <em>before</em> window functions.</p>
+                    <p><strong>PostgreSQL (DataLemur / Interviews):</strong> Wrap the window query in a <strong>CTE</strong> or <strong>subquery</strong>, then filter <code>WHERE rnk &lt;= N</code>. (<code>DISTINCT ON</code> only handles Top-1.)</p>
+                    <p><strong>Databricks SQL / Snowflake / BigQuery / Teradata:</strong> Use <code>QUALIFY DENSE_RANK() OVER (...) &lt;= N</code> in a single query.</p>
+                </div>
+            </div>
+
+            <!-- Card 5 (Warning) -->
+            <div class="card warning-card" data-search="HIGHLIGHT Over-Partitioning in PARTITION BY Silent Logic Bug leaderboard">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>⚠️ HIGHLIGHT — 5. Over-Partitioning in <code>PARTITION BY</code> (Silent Logic Bug)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> <code>PARTITION BY</code> must contain <strong>only the grouping bucket</strong> (e.g., <code>department_id</code>), <strong>never</strong> the individual item you are trying to rank (e.g., <code>name</code>, <code>employee_id</code>).</p>
+                    <p><strong>Why this is dangerous:</strong> It does <strong>not</strong> throw a syntax error. Including <code>name</code> in <code>PARTITION BY department_name, name</code> puts every employee into their own 1-row bucket, so <strong>everyone gets <code>rnk = 1</code></strong> and <code>WHERE rnk &lt;= 3</code> silently returns the entire table.</p>
+                    <div><span class="badge badge-bad">Bad</span> <code>DENSE_RANK() OVER (PARTITION BY b.department_name, a.name ORDER BY a.salary DESC)</code></div>
+                    <div><span class="badge badge-good">Good</span> <code>DENSE_RANK() OVER (PARTITION BY b.department_id ORDER BY a.salary DESC)</code></div>
+                    <p><strong>Quick mental check:</strong> Ask <em>"What should share a single leaderboard?"</em> → Put <strong>only</strong> that column in <code>PARTITION BY</code>.</p>
+                </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="card" data-search="Tie-Breaker Inside DENSE_RANK vs final ORDER BY display order">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>6. Tie-Breaker Inside <code>DENSE_RANK()</code> vs. Final <code>ORDER BY</code></span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong></p>
+                    <ul>
+                        <li><strong><code>ORDER BY</code> inside <code>DENSE_RANK()</code></strong> defines <strong>what counts as a tie</strong> (e.g., <code>salary DESC</code> only).</li>
+                        <li><strong><code>ORDER BY</code> at the bottom of the query</strong> defines <strong>display order</strong> (e.g., <code>department_name ASC, salary DESC, name ASC</code>).</li>
+                    </ul>
+                    <p><strong>Why:</strong> Adding <code>a.name ASC</code> inside <code>DENSE_RANK()</code> breaks salary ties—two employees earning <code>6800</code> in the same department get ranks <code>1</code> and <code>2</code> instead of sharing rank <code>1</code>, which wrongly pushes valid 3rd-tier earners out of <code>WHERE rnk &lt;= 3</code>.</p>
+                    <div><span class="badge badge-bad">Bad</span> <code>DENSE_RANK() OVER (PARTITION BY b.department_id ORDER BY a.salary DESC, a.name ASC)</code></div>
+                    <div><span class="badge badge-good">Good</span></div>
+                    <div class="code-block-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code>WITH ranked_salaries AS (
+    SELECT
+        b.department_name,
+        a.name,
+        a.salary,
+        DENSE_RANK() OVER (
+            PARTITION BY b.department_id
+            ORDER BY a.salary DESC
+        ) AS rnk
+    FROM employee AS a
+    JOIN department AS b
+      ON a.department_id = b.department_id
+)
+SELECT department_name, name, salary
+FROM ranked_salaries
+WHERE rnk &lt;= 3
+ORDER BY department_name ASC, salary DESC, name ASC;</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 7 -->
+            <div class="card" data-search="Unnecessary GROUP BY Missing Commas in ORDER BY">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>7. Unnecessary <code>GROUP BY</code> &amp; Missing Commas in <code>ORDER BY</code></span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>No <code>GROUP BY</code> without aggregation:</strong> Don't tack <code>GROUP BY department_name, name</code> onto a row-level window ranking query—there's no <code>SUM()</code>/<code>COUNT()</code>, and PostgreSQL will reject any ungrouped column like <code>a.salary</code>.</li>
+                        <li><strong>Comma-separate multiple sort keys:</strong> Always place a comma between sort columns inside <code>ORDER BY</code>.
+                            <ul>
+                                <li><span class="badge badge-bad">Bad</span> <code>ORDER BY a.salary DESC a.name ASC</code></li>
+                                <li><span class="badge badge-good">Good</span> <code>ORDER BY a.salary DESC, a.name ASC</code></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 8 (Warning) -->
+            <div class="card warning-card" data-search="HIGHLIGHT Outer Joins Filtering in ON vs WHERE Silent INNER JOIN Bug">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>⚠️ HIGHLIGHT — 8. Outer Joins: Filtering in <code>ON</code> vs. <code>WHERE</code> (Silent <code>INNER JOIN</code> Bug)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong></p>
+                    <ul>
+                        <li>Filter the <strong>optional / nullable table</strong> (<code>texts</code> in <code>emails LEFT JOIN texts</code>) inside the <strong><code>ON</code></strong> clause.</li>
+                        <li>Filter the <strong>anchor / preserved table</strong> (<code>emails</code>) inside <strong><code>WHERE</code></strong> (and always place <code>WHERE</code> <em>after</em> all <code>JOIN</code>s).</li>
+                    </ul>
+                    <p><strong>Why this is dangerous:</strong> <code>ON</code> runs <strong>during</strong> the join (preserving unmatched anchor rows as <code>NULL</code>), whereas <code>WHERE</code> runs <strong>after</strong> the join. Putting <code>WHERE t.signup_action = 'Confirmed'</code> drops every <code>NULL</code> and <code>'Not Confirmed'</code> row, silently converting a <code>LEFT</code>/<code>RIGHT JOIN</code> into an <code>INNER JOIN</code> (e.g., inflating a <code>0.33</code> confirmation rate to <code>1.00</code>).</p>
+                    <p><strong>Prefer <code>LEFT JOIN</code> over <code>RIGHT JOIN</code>:</strong> Start <code>FROM</code> your anchor/denominator table (<code>emails</code>) and <code>LEFT JOIN</code> optional tables (<code>texts</code>) so queries read top-to-bottom and scale cleanly across multi-table joins.</p>
+                    <div><span class="badge badge-bad">Bad</span></div>
+                    <div class="code-block-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code>FROM texts AS t
+RIGHT JOIN emails AS e ON t.email_id = e.email_id
+WHERE t.signup_action = 'Confirmed'</code></pre>
+                    </div>
+                    <div><span class="badge badge-good">Good</span></div>
+                    <div class="code-block-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code>FROM emails AS e
+LEFT JOIN texts AS t
+  ON e.email_id = t.email_id
+ AND t.signup_action = 'Confirmed'</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 9 -->
+            <div class="card" data-search="Integer Division in PostgreSQL COUNT COUNT truncate NUMERIC">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>9. Integer Division in PostgreSQL (<code>COUNT / COUNT</code>)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> In PostgreSQL, dividing two integers (<code>COUNT(...) / COUNT(...)</code>) truncates the decimal (<code>2 / 3 = 0</code>). Always cast one side to <code>::NUMERIC</code> (or multiply by <code>1.0</code>) and wrap the denominator in <code>NULLIF(..., 0)</code>.</p>
+                    <div><span class="badge badge-bad">Bad</span> <code>COUNT(DISTINCT t.email_id) / COUNT(DISTINCT e.email_id)</code> → returns <code>0</code></div>
+                    <div><span class="badge badge-good">Good</span></div>
+                    <div class="code-block-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code>ROUND(
+    COUNT(DISTINCT t.email_id)::NUMERIC
+    / NULLIF(COUNT(DISTINCT e.email_id), 0),
+    2
+) AS confirm_rate</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 10 -->
+            <div class="card" data-search="Conditional COUNT with CASE WHEN Omit ELSE Never ELSE 0">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>10. Conditional <code>COUNT()</code> with <code>CASE WHEN</code> (Omit <code>ELSE</code> / Never <code>ELSE 0</code>)</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rule of thumb:</strong> A <code>CASE</code> statement without an <code>ELSE</code> clause automatically defaults to <code>ELSE NULL</code>. Since <code>COUNT()</code> and <code>COUNT(DISTINCT ...)</code> ignore <code>NULL</code>s, omitting <code>ELSE</code> cleanly skips non-matching rows.</p>
+                    <p><strong>Watch-out:</strong> Never write <code>ELSE 0</code> inside <code>COUNT(...)</code>—<code>0</code> is a non-null value and will be counted. (Use <code>ELSE 0</code> with <code>SUM()</code>, and <code>ELSE NULL</code> or omit <code>ELSE</code> with <code>COUNT()</code>.)</p>
+                    <div><span class="badge badge-good">Good</span></div>
+                    <div class="code-block-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code>COUNT(DISTINCT CASE WHEN t.signup_action = 'Confirmed' THEN e.user_id END)</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="when-to-use">
+            <h2 class="section-title">When to Use <code>GROUP BY</code> + <code>OVER (...)</code> Together</h2>
+            <div class="card" data-search="When to Use GROUP BY OVER Together Top-N Share running totals period-over-period">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h3><span>Usage Scenarios</span></h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Top-N per group (aggregated):</strong> Aggregate totals (<code>SUM(spend)</code>), then rank with <code>ROW_NUMBER() OVER (PARTITION BY category ORDER BY SUM(spend) DESC)</code>.</li>
+                        <li><strong>Share of category / grand total:</strong> <code>100.0 * SUM(spend) / NULLIF(SUM(SUM(spend)) OVER (PARTITION BY category), 0)</code>.</li>
+                        <li><strong>Coarser-grain running totals:</strong> Aggregate by <code>DATE_TRUNC('month', event_date)</code>, then <code>SUM(SUM(spend)) OVER (ORDER BY ...)</code>.</li>
+                        <li><strong>Period-over-period comparisons:</strong> Aggregate per period first, then apply <code>LAG()</code> / <code>LEAD()</code> over the aggregated periods.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="dialect-diffs">
+            <h2 class="section-title">Dialect Differences: PostgreSQL vs. Analytical SQL</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pattern</th>
+                            <th>PostgreSQL (DataLemur)</th>
+                            <th>Databricks SQL / Snowflake / BigQuery / Teradata</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Top-N filtering</strong></td>
+                            <td>CTE / subquery + <code>WHERE rnk &lt;= N</code></td>
+                            <td><code>QUALIFY DENSE_RANK() OVER (...) &lt;= N</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>String literals</strong></td>
+                            <td>Single quotes <code>'...'</code> (<code>"..."</code> = identifier)</td>
+                            <td>Single quotes <code>'...'</code> (backticks/quotes vary for identifiers)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Integer division (<code>2 / 3</code>)</strong></td>
+                            <td>Truncates to integer (<code>0</code>); cast <code>::NUMERIC</code></td>
+                            <td>Returns float/decimal (<code>0.6667</code>) in Databricks/BigQuery/Snowflake</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2-arg <code>ROUND()</code> on floats</strong></td>
+                            <td>Cast first: <code>ROUND(AVG(x)::NUMERIC, 2)</code></td>
+                            <td><code>ROUND(AVG(x), 2)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Safe division</strong></td>
+                            <td><code>a / NULLIF(b, 0)</code></td>
+                            <td><code>TRY_DIVIDE(a, b)</code> / <code>SAFE_DIVIDE(a, b)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Date math</strong></td>
+                            <td><code>event_date + INTERVAL '3 days'</code></td>
+                            <td><code>DATE_ADD(event_date, 3)</code> / <code>DATEADD</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Toggle Collapse/Expand Cards
+        function toggleCard(headerElement) {
+            const card = headerElement.parentElement;
+            card.classList.toggle('collapsed');
+        }
+
+        // Copy Code Functionality
+        function copyCode(button) {
+            const pre = button.parentElement.querySelector('pre');
+            const code = pre.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 1500);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+
+        // Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const htmlElement = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+        });
+
+        // Search / Filter Logic
+        const searchInput = document.getElementById('searchInput');
+        const cards = document.querySelectorAll('.card');
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+
+            cards.forEach(card => {
+                const searchMeta = card.getAttribute('data-search') ? card.getAttribute('data-search').toLowerCase() : '';
+                const cardText = card.textContent.toLowerCase();
+
+                if (searchMeta.includes(term) || cardText.includes(term) || term === '') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
